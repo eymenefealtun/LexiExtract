@@ -26,6 +26,7 @@ namespace LexiExtract
         {
             using (HttpResponseMessage response = await _httpClient.GetAsync(url))
             {
+                response.EnsureSuccessStatusCode();
                 string content = await response.Content.ReadAsStringAsync();
                 return content.Split(',');
             }

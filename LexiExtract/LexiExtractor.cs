@@ -36,12 +36,12 @@
 
 
         /// <summary>
-        /// Return all the available language classes.
+        /// Return all the available language classes, each language once (old, misspelled names are left out).
         /// </summary>
         /// <returns></returns>
         public static List<Language> GetLanguages()
         {
-            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language))).Select(t => (Language)Activator.CreateInstance(t)).ToList();
+            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language)) && !t.IsDefined(typeof(ObsoleteAttribute), false)).Select(t => (Language)Activator.CreateInstance(t)).ToList();
         }
 
         /// <summary>

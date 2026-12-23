@@ -1,16 +1,11 @@
 ﻿namespace LexiExtract.Languages
 {
-    public class Ukranian : Language
+    /// <summary>
+    /// The old, misspelled name of <see cref="Ukrainian"/>. It stays so that existing code keeps working.
+    /// </summary>
+    [Obsolete("The name is misspelled. Use Ukrainian instead.")]
+    public class Ukranian : Ukrainian
     {
-
-        public override string[] GetAllWords()
-        {
-            return Helpers.ExtractArray(Helpers.GetMainUrl(this.GetType().Name));
-        }
-        public override Task<string[]> GetAllWordsAsync()
-        {
-            return Helpers.ExtractArrayAsync(Helpers.GetMainUrl(this.GetType().Name));
-        }
     }
 
 }
