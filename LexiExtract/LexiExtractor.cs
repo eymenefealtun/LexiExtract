@@ -2,23 +2,21 @@
 {
     public static class LexiExtractor
     {
-        private static Random _random = new Random();
-
         /// <summary>
         /// Returns random words from the source array.
         /// </summary>
         /// <returns>
         /// a string array.
         /// </returns>
-        /// <param name="source"> asdasdasdasdasd</param>
-        /// <param name="numberOfWords"></param>
+        /// <param name="source">The words to draw from.</param>
+        /// <param name="numberOfWords">How many words to draw. The same word can come up more than once.</param>
         /// <returns></returns>
         public static string[] GetRandomWords(this string[] source, int numberOfWords)
         {
             string[] resultArray = new string[numberOfWords];
 
             for (int i = 0; i < numberOfWords; i++)
-                resultArray[i] = source[_random.Next(source.Length)];
+                resultArray[i] = source[Random.Shared.Next(source.Length)];
 
             return resultArray;
         }
@@ -30,7 +28,7 @@
         /// <returns></returns>
         public static string GetRandomWord(this string[] source)
         {
-            return source[_random.Next(source.Length)];
+            return source[Random.Shared.Next(source.Length)];
         }
 
 
@@ -45,12 +43,14 @@
         }
 
         /// <summary>
-        /// Return the language class from its name.
+        /// Return the language class from its name, or null if there is no such language.
+        /// Capital letters and spaces do not matter: "Haitian Creole" and "haitiancreole" are the same.
         /// </summary>
         /// <returns></returns>
         public static Language GetLanguage(string languageName)
         {
-            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language))).Select(t => (Language)Activator.CreateInstance(t)).ToList().Where(x => x.GetType().Name.ToLower() == languageName.ToLower()).FirstOrDefault();
+            string className = languageName.Replace(" ", "");
+            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language)) && t.Name.Equals(className, StringComparison.OrdinalIgnoreCase)).Select(t => (Language)Activator.CreateInstance(t)).FirstOrDefault();
         }
 
     }
