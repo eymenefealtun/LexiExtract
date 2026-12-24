@@ -13,7 +13,7 @@
         /// </summary>
         public virtual string[] GetAllWords()
         {
-            return Helpers.ExtractArray(Helpers.GetMainUrl(Folder));
+            return WordList.Split(Helpers.Download(Folder));
         }
 
         /// <summary>
@@ -21,7 +21,7 @@
         /// </summary>
         public virtual Task<string[]> GetAllWordsAsync()
         {
-            return Helpers.ExtractArrayAsync(Helpers.GetMainUrl(Folder));
+            return Task.Run(async () => WordList.Split(await Helpers.DownloadAsync(Folder).ConfigureAwait(false)));
         }
     }
 }
