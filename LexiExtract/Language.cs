@@ -1,7 +1,7 @@
 ﻿namespace LexiExtract
 {
     /// <summary>
-    /// What every language can do. Keep the object when you search: it downloads its list only once.
+    /// What every language can do. Keep the object when you search or check words: it downloads its list only once.
     /// </summary>
     public abstract class Language
     {
@@ -9,6 +9,7 @@
         // Waiting cannot freeze a window for good: the one who has the gate never needs the thread of the window.
         private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
         private volatile byte[]? _list;
+        private volatile WordIndex? _index;
 
         /// <summary>The name of the list in the data repository.</summary>
         internal virtual string Folder => GetType().Name;
@@ -65,6 +66,26 @@
                 startsWith, endsWith, contains, pattern, length, minLength, maxLength, ignoreAccents));
         }
 
+        /// <summary>
+        /// Tells whether the list has the word. Capital letters make no difference.
+        /// The first call downloads and prepares the list. After that it is immediate.
+        /// </summary>
+        /// <param name="word">The whole word.</param>
+        /// <param name="ignoreAccents">If true, accents make no difference, as in <see cref="Search"/>. If false, they have to be the same.</param>
+        public bool HasWord(string word, bool ignoreAccents = true)
+        {
+            return GetIndex().Has(word, ignoreAccents);
+        }
+
+        /// <summary>
+        /// Does the same as <see cref="HasWord"/>, without keeping the caller waiting.
+        /// </summary>
+        /// <inheritdoc cref="HasWord" path="/param"/>
+        public Task<bool> HasWordAsync(string word, bool ignoreAccents = true)
+        {
+            return Task.Run(async () => (await GetIndexAsync().ConfigureAwait(false)).Has(word, ignoreAccents));
+        }
+
         private byte[] GetList()
         {
             if (_list is byte[] list)
@@ -90,6 +111,40 @@
             try
             {
                 return _list ??= await Helpers.DownloadAsync(Folder).ConfigureAwait(false);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
+        private WordIndex GetIndex()
+        {
+            if (_index is WordIndex index)
+                return index;
+
+            byte[] list = GetList();
+            _gate.Wait();
+            try
+            {
+                return _index ??= new WordIndex(list, GetType().Name);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
+        private async Task<WordIndex> GetIndexAsync()
+        {
+            if (_index is WordIndex index)
+                return index;
+
+            byte[] list = await GetListAsync().ConfigureAwait(false);
+            await _gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                return _index ??= new WordIndex(list, GetType().Name);
             }
             finally
             {
