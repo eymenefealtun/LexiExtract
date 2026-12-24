@@ -2,5 +2,6 @@
 {
     public class Finnish : Language
     {
+        internal override string[] Codes => new[] { "fi", "fin" };
     }
 }

@@ -8,6 +8,9 @@
         /// <summary>The name of the list in the data repository.</summary>
         internal virtual string Folder => GetType().Name;
 
+        /// <summary>The codes of ISO 639: the usual one first, then the others that mean the same language.</summary>
+        internal virtual string[] Codes => Array.Empty<string>();
+
         /// <summary>
         /// Returns all the words of the language.
         /// </summary>

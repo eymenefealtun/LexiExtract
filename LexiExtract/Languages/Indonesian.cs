@@ -2,5 +2,6 @@
 {
     public class Indonesian : Language
     {
+        internal override string[] Codes => new[] { "id", "ind", "in" };
     }
 }

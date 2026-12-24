@@ -2,5 +2,6 @@
 {
     public class Esperanto : Language
     {
+        internal override string[] Codes => new[] { "eo", "epo" };
     }
 }

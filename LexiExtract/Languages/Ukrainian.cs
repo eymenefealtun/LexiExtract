@@ -2,5 +2,6 @@
 {
     public class Ukrainian : Language
     {
+        internal override string[] Codes => new[] { "uk", "ukr" };
     }
 }

@@ -1,7 +1,22 @@
-﻿namespace LexiExtract
+﻿using System.Text.RegularExpressions;
+
+namespace LexiExtract
 {
     public static class LexiExtractor
     {
+        // Every language by its name and its codes.
+        private static readonly Lazy<Dictionary<string, Type>> _languages = new Lazy<Dictionary<string, Type>>(() =>
+        {
+            Dictionary<string, Type> languages = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
+            foreach (Type type in typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language))))
+            {
+                languages[type.Name] = type;
+                foreach (string code in Create(type).Codes)
+                    languages[code] = type;
+            }
+            return languages;
+        });
+
         /// <summary>
         /// Returns random words from the source array.
         /// </summary>
@@ -44,24 +59,35 @@
         }
 
         /// <summary>
-        /// Return all the available language classes, each language once (old, misspelled names are left out).
+        /// Returns all the available language classes, each language once (old, misspelled names are left out).
         /// </summary>
-        /// <returns></returns>
         public static List<Language> GetLanguages()
         {
-            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language)) && !t.IsDefined(typeof(ObsoleteAttribute), false)).Select(t => (Language)Activator.CreateInstance(t)).ToList();
+            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language)) && !t.IsDefined(typeof(ObsoleteAttribute), false)).Select(Create).ToList();
         }
 
         /// <summary>
-        /// Return the language class from its name, or null if there is no such language.
-        /// Capital letters and spaces do not matter: "Haitian Creole" and "haitiancreole" are the same.
+        /// Returns the names of all languages by their codes of ISO 639: "af" is "Afrikaans", "am" is "Amharic" and so on.
         /// </summary>
-        /// <returns></returns>
-        public static Language GetLanguage(string languageName)
+        public static Dictionary<string, string> GetLanguageCodes()
         {
-            string className = languageName.Replace(" ", "");
-            return typeof(Language).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Language)) && t.Name.Equals(className, StringComparison.OrdinalIgnoreCase)).Select(t => (Language)Activator.CreateInstance(t)).FirstOrDefault();
+            return GetLanguages().ToDictionary(language => language.Codes[0], language => language.Folder);
         }
 
+        /// <summary>
+        /// Returns the language class from its name or its code of ISO 639, or null if there is no such language.
+        /// "Turkish", "tr" and "tur" are the same. Capital letters and spaces do not matter, nor does a country or a script after the code, as in "tr-TR".
+        /// </summary>
+        /// <param name="languageName">The English name or the code of the language.</param>
+        public static Language GetLanguage(string languageName)
+        {
+            string name = Regex.Replace(languageName, @"\s|[-_.@].*", "");
+            return _languages.Value.TryGetValue(name, out Type? type) ? Create(type) : null!;
+        }
+
+        private static Language Create(Type type)
+        {
+            return (Language)Activator.CreateInstance(type)!;
+        }
     }
 }

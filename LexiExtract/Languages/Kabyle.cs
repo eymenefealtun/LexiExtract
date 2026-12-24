@@ -2,5 +2,6 @@
 {
     public class Kabyle : Language
     {
+        internal override string[] Codes => new[] { "kab" };
     }
 }

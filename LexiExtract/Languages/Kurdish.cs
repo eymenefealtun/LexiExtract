@@ -2,5 +2,6 @@
 {
     public class Kurdish : Language
     {
+        internal override string[] Codes => new[] { "ku", "kur", "kmr" };
     }
 }

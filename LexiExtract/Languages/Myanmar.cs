@@ -2,5 +2,6 @@
 {
     public class Myanmar : Language
     {
+        internal override string[] Codes => new[] { "my", "mya", "bur" };
     }
 }

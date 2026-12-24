@@ -7,5 +7,6 @@
     public class Ukranian : Ukrainian
     {
         internal override string Folder => "Ukrainian";
+        internal override string[] Codes => Array.Empty<string>();
     }
 }
