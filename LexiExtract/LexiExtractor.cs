@@ -2,6 +2,9 @@
 
 namespace LexiExtract
 {
+    /// <summary>
+    /// Finds a language by its name or code, draws random words and saves the lists on this computer.
+    /// </summary>
     public static class LexiExtractor
     {
         // Every language by its name and its codes.
@@ -18,32 +21,58 @@ namespace LexiExtract
         });
 
         /// <summary>
-        /// Returns random words from the source array.
+        /// Returns random words from the source array. No word of the array is drawn twice, unless more words are wanted than it has.
         /// </summary>
-        /// <returns>
-        /// a string array.
-        /// </returns>
         /// <param name="source">The words to draw from.</param>
-        /// <param name="numberOfWords">How many words to draw. The same word can come up more than once.</param>
-        /// <returns></returns>
+        /// <param name="numberOfWords">How many words to draw. For zero or less the result is empty.</param>
+        /// <exception cref="ArgumentException">The source array is empty.</exception>
         public static string[] GetRandomWords(this string[] source, int numberOfWords)
         {
+            if (numberOfWords <= 0)
+                return Array.Empty<string>();
+            if (source.Length == 0)
+                throw new ArgumentException("Cannot pick a random word from an empty list.", nameof(source));
+
             string[] resultArray = new string[numberOfWords];
 
-            for (int i = 0; i < numberOfWords; i++)
-                resultArray[i] = source[Random.Shared.Next(source.Length)];
+            if (numberOfWords > source.Length)
+            {
+                for (int i = 0; i < numberOfWords; i++)
+                    resultArray[i] = source[Random.Shared.Next(source.Length)];
+            }
+            else if (numberOfWords > source.Length / 2)
+            {
+                // So many of the words are wanted that it is faster to shuffle a copy of them.
+                string[] words = (string[])source.Clone();
+                for (int i = 0; i < numberOfWords; i++)
+                {
+                    int other = Random.Shared.Next(i, words.Length);
+                    resultArray[i] = words[other];
+                    words[other] = words[i];
+                }
+            }
+            else
+            {
+                HashSet<int> drawn = new HashSet<int>();
+                while (drawn.Count < numberOfWords)
+                {
+                    int number = Random.Shared.Next(source.Length);
+                    if (drawn.Add(number))
+                        resultArray[drawn.Count - 1] = source[number];
+                }
+            }
 
             return resultArray;
         }
 
         /// <summary>
-        /// Return one random word from the source array.
+        /// Returns one random word from the source array.
         /// </summary>
-        /// <param name="source"></param>
-        /// <returns></returns>
+        /// <param name="source">The words to draw from.</param>
+        /// <exception cref="ArgumentException">The source array is empty.</exception>
         public static string GetRandomWord(this string[] source)
         {
-            return source[Random.Shared.Next(source.Length)];
+            return GetRandomWords(source, 1)[0];
         }
 
         /// <summary>
