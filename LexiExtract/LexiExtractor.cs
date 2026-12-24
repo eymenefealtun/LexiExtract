@@ -31,7 +31,17 @@
             return source[Random.Shared.Next(source.Length)];
         }
 
-
+        /// <summary>
+        /// Saves every list that is downloaded from now on, so that the next start of the program does not download it.
+        /// Call this once, at the start of the program.
+        /// A saved list is downloaded again when it has changed on GitHub. When GitHub cannot be reached, it is used as it is.
+        /// If a list cannot be saved, there is a warning in <see cref="System.Diagnostics.Trace"/> and everything else works as usual.
+        /// </summary>
+        /// <param name="folder">Where to save the lists. If it is left out, they are saved in ~/.cache/lexiextract.</param>
+        public static void UseCache(string? folder = null)
+        {
+            Cache.Use(folder);
+        }
 
         /// <summary>
         /// Return all the available language classes, each language once (old, misspelled names are left out).
