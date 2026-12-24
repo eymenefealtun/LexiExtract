@@ -10,7 +10,8 @@ namespace LexiExtract
 
         internal static string GetMainUrl(string language)
         {
-            return baseUrl + $"{language}/{language}.txt";
+            string name = Uri.EscapeDataString(language);
+            return baseUrl + $"{name}/{name}.txt";
         }
 
         // The largest lists are close to 100 MB. Compressed they are several times smaller, so that

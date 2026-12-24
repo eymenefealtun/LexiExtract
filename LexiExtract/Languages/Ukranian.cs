@@ -6,6 +6,6 @@
     [Obsolete("The name is misspelled. Use Ukrainian instead.")]
     public class Ukranian : Ukrainian
     {
+        internal override string Folder => "Ukrainian";
     }
-
 }
