@@ -113,9 +113,3 @@ The word lists keep the license of the source they come from. See [NOTICE.md](ht
  1. [Fork](https://github.com/eymenefealtun/LexiExtract/fork) the repository.
  2. Make changes.
  3. Submit a pull request.
- 
----
-
-### How to support?
-* [Buy me a coffee](https://www.buymeacoffee.com/altuneymenefe) 
-
